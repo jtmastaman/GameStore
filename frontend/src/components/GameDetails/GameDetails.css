@@ -1,0 +1,176 @@
+/* Main Game Details Container */
+.game-details {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+  color: #202124;
+  font-family: Arial, sans-serif;
+}
+
+/* Header */
+.game-details-header {
+  margin-bottom: 28px;
+}
+
+.page-label {
+  color: #777;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.game-details-header h1 {
+  margin: 8px 0;
+  font-size: 32px;
+}
+
+.game-subtitle {
+  color: #777;
+  margin: 0;
+}
+
+/* Main Content */
+.game-details-main {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 32px;
+  margin-bottom: 36px;
+}
+
+.game-artwork {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f0f0f0;
+}
+
+.game-artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artwork-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  color: #777;
+}
+
+.artwork-placeholder span {
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.artwork-placeholder p {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.game-description {
+  padding: 8px 0;
+  line-height: 1.7;
+}
+
+.game-description h2,
+.information-section h2,
+.related-section h2 {
+  font-size: 20px;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.game-description p {
+  color: #666;
+}
+
+.game-price {
+  display: flex;
+  flex-direction: column;
+  margin-top: 28px;
+  gap: 6px;
+}
+
+.game-price span,
+.information-item span {
+  color: #777;
+  font-size: 13px;
+}
+
+.game-price strong {
+  font-size: 24px;
+}
+
+/* Game Information */
+.information-section,
+.related-section {
+  border-top: 1px solid #e5e5e5;
+  padding: 28px 0;
+}
+
+.information-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.information-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.information-item strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Consoles and Stores */
+.related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.related-tag {
+  padding: 10px 16px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Responsive Layout */
+@media (max-width: 768px) {
+  .game-details {
+    padding: 20px;
+  }
+
+  .game-details-main {
+    grid-template-columns: 1fr;
+  }
+
+  .game-artwork {
+    max-width: 280px;
+  }
+
+  .information-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .information-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .game-details-header h1 {
+    font-size: 26px;
+  }
+}
