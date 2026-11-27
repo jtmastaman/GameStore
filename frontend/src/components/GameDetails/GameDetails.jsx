@@ -1,3 +1,4 @@
+import './GameDetails.css';
 
 function GameDetails({ game }) {
   if (!game) {
