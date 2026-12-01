@@ -1,35 +1,63 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './GameDetails.css';
 
-function formatReleaseDate(releaseDate) {
-  if (!releaseDate) {
-    return 'Not listed';
+function GameDetails({ gameId, onBack }) {
+  const [game, setGame] = useState(null);
+  const [loadState, setLoadState] = useState('loading');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadState('loading');
+
+    fetch(`/api/games/${encodeURIComponent(gameId)}/`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`API responded ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        setGame(data);
+        setLoadState('ready');
+      })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        console.error('Could not load game details from the database API.', err);
+        setLoadState('error');
+      });
+
+    return () => controller.abort();
+  }, [gameId, reloadKey]);
+
+  const backButton = (
+    <button className="detail-back" type="button" onClick={onBack}>
+      Back to all games
+    </button>
+  );
+
+  if (loadState === 'loading') {
+    return (
+      <div className="game-detail-page">
+        {backButton}
+        <section className="detail-not-found" aria-live="polite">
+          <p>Loading game details...</p>
+        </section>
+      </div>
+    );
   }
 
-  const date = new Date(`${releaseDate}T00:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return releaseDate;
+  if (loadState === 'error') {
+    return (
+      <div className="game-detail-page">
+        {backButton}
+        <section className="detail-not-found" role="alert">
+          <h1>Could not load game details</h1>
+          <p>The game database API is unavailable. Make sure the Django server is running.</p>
+          <button type="button" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
+        </section>
+      </div>
+    );
   }
 
-  return new Intl.DateTimeFormat(undefined, {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(date);
-}
-
-function formatPrice(price) {
-  if (typeof price !== 'number') {
-    return 'Price unavailable';
-  }
-
-  return new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-}
-
-function GameDetails({ game, onBack }) {
   const initials = game.title
     .split(/\s+/)
     .slice(0, 2)
@@ -37,43 +65,36 @@ function GameDetails({ game, onBack }) {
     .join('')
     .toUpperCase();
 
+  const consoles = game.consoles.join(', ');
+
   const details = [
-    ['Game ID', game.id],
-    ['Release date', formatReleaseDate(game.releaseDate)],
+    ['Game ID', game.gameID],
+    ['Release date', game.releaseDate],
     ['Genre', game.genre],
-    ['Console', game.console],
+    ['Console', consoles],
     ['Developer', game.developer],
     ['Publisher', game.publisher],
     ['Game length', game.gameLength],
-    [
-      'Supported players',
-      game.supportedPlayers
-        ? `${game.supportedPlayers} ${game.supportedPlayers === 1 ? 'player' : 'players'}`
-        : null,
-    ],
+    ['Supported players', game.supportedPlayers],
     ['Surround sound', game.surroundSoundFormat],
     ['Edition', game.variant],
   ];
 
   return (
     <div className="game-detail-page">
-      <button className="detail-back" type="button" onClick={onBack}>
-        Back to all games
-      </button>
+      {backButton}
 
       <section className="detail-hero" aria-labelledby="detail-title">
         <div className="detail-copy">
-          <p className="detail-eyebrow">{game.genre || 'Game details'}</p>
+          <p className="detail-eyebrow">{game.genre}</p>
           <h1 id="detail-title">{game.title}</h1>
           <p className="detail-subtitle">
-            {game.console || 'Console not listed'} · {formatReleaseDate(game.releaseDate)}
+            {consoles || 'Console not listed'} · {game.releaseDate}
           </p>
-          <p className="detail-description">
-            {game.description || 'No description available.'}
-          </p>
+          <p className="detail-description">{game.description}</p>
           <div className="detail-price">
             <span>MSRP</span>
-            <strong>{formatPrice(game.msrp)}</strong>
+            <strong>{game.msrp}</strong>
           </div>
         </div>
 
@@ -96,7 +117,7 @@ function GameDetails({ game, onBack }) {
 
       <section className="detail-stores" aria-labelledby="stores-title">
         <h2 id="stores-title">Associated stores</h2>
-        {game.stores?.length > 0 ? (
+        {game.stores.length > 0 ? (
           <ul className="detail-store-list">
             {game.stores.map((store, index) => (
               <li key={`${store}-${index}`}>{store}</li>

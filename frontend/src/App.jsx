@@ -1,23 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import GameDetails from './components/GameDetails/GameDetails';
 
-function formatReleaseDate(releaseDate) {
-  if (!releaseDate) {
-    return 'Release date unknown';
-  }
-
-  const date = new Date(`${releaseDate}T00:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return releaseDate;
-  }
-
-  return new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(date);
-}
-
 function formatPrice(price) {
   if (typeof price !== 'number') {
     return 'Price unavailable';
@@ -36,7 +19,7 @@ function GameCard({ game, onSelect }) {
     .map((word) => word[0])
     .join('')
     .toUpperCase();
-  const href = `?game=${encodeURIComponent(game.id)}`;
+  const href = `?game=${encodeURIComponent(game.game_id)}`;
 
   function handleClick(event) {
     if (
@@ -52,7 +35,7 @@ function GameCard({ game, onSelect }) {
 
     event.preventDefault();
     window.history.pushState({ gameDetail: true }, '', href);
-    onSelect(game.id);
+    onSelect(game.game_id);
   }
 
   return (
@@ -71,18 +54,13 @@ function GameCard({ game, onSelect }) {
             <strong className="game-card-price">{formatPrice(game.msrp)}</strong>
           </div>
 
-          <p className="game-card-description">
-            {game.description || 'No description available.'}
-          </p>
-
           <div className="game-card-meta">
-            <span>{game.console}</span>
-            <span>{formatReleaseDate(game.releaseDate)}</span>
+            <span>{game.console || 'Console not listed'}</span>
           </div>
 
           <div className="game-card-footer">
             <span>{game.publisher || 'Publisher unknown'}</span>
-            <span className="game-card-id">ID {game.id}</span>
+            <span className="game-card-id">ID {game.game_id}</span>
           </div>
         </div>
       </a>
@@ -99,7 +77,7 @@ function App() {
   const [selectedGameId, setSelectedGameId] = useState(
     () => new URLSearchParams(window.location.search).get('game')
   );
-  const selectedGame = games.find((game) => game.id === selectedGameId);
+  const selectedGame = games.find((game) => game.game_id === selectedGameId);
 
   const genres = useMemo(
     () => [...new Set(games.map((game) => game.genre).filter(Boolean))].sort(),
@@ -161,10 +139,9 @@ function App() {
       const searchableText = [
         game.title,
         game.genre,
-        game.developer,
         game.publisher,
         game.console,
-        game.id,
+        game.game_id,
       ]
         .filter(Boolean)
         .join(' ')
@@ -215,7 +192,7 @@ function App() {
           <button type="button" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
         </section>
       ) : selectedGame ? (
-        <GameDetails game={selectedGame} onBack={returnToCatalog} />
+        <GameDetails gameId={selectedGame.game_id} onBack={returnToCatalog} />
       ) : selectedGameId ? (
         <section className="detail-not-found">
           <h1>Game not found</h1>
@@ -271,7 +248,7 @@ function App() {
                 {filteredGames.map((game) => (
                   <GameCard
                     game={game}
-                    key={game.id}
+                    key={game.game_id}
                     onSelect={setSelectedGameId}
                   />
                 ))}
