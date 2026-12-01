@@ -1,17 +1,418 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>{{ game.title }}</title>
-  </head>
-  <body>
-    <h1>{{ game.title }}</h1>
-    <p>
-      {% if game.release_date %}
-        {{ game.release_date|date:"Y" }}
-      {% else %}
-        Year unknown
-      {% endif %}
-    </p>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ game.title }} - Game Details</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-width: 320px;
+            min-height: 100%;
+            background-color: #f8fafc;
+            color: #202124;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        main {
+            width: 100%;
+            min-height: 100vh;
+            padding: 32px 16px;
+        }
+
+        /* Nav back button */
+        .back-nav {
+            max-width: 1100px;
+            margin: 0 auto 16px auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4f46e5;
+            text-decoration: none;
+            padding: 8px 14px;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: all 0.15s ease;
+        }
+
+        .back-link:hover {
+            background: #f1f5f9;
+            color: #3730a3;
+        }
+
+        /* Main Game Details Container */
+        .game-details {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 36px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        /* Header */
+        .game-details-header {
+            margin-bottom: 28px;
+        }
+
+        .page-label {
+            color: #6366f1;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 0 0 6px 0;
+            text-transform: uppercase;
+        }
+
+        .game-details-header h1 {
+            margin: 6px 0;
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .game-subtitle {
+            color: #64748b;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        /* Main Content Grid */
+        .game-details-main {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 36px;
+            margin-bottom: 36px;
+        }
+
+        .game-artwork {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            overflow: hidden;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-artwork img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .artwork-placeholder {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            color: #475569;
+        }
+
+        .artwork-placeholder span {
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .artwork-placeholder p {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 12px 0 0 0;
+            color: #1e293b;
+        }
+
+        .game-description {
+            padding: 8px 0;
+            line-height: 1.7;
+        }
+
+        .game-description h2,
+        .information-section h2,
+        .related-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        .game-description p {
+            color: #475569;
+            font-size: 16px;
+        }
+
+        .game-price {
+            display: flex;
+            flex-direction: column;
+            margin-top: 28px;
+            gap: 4px;
+        }
+
+        .game-price span,
+        .information-item span {
+            color: #64748b;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .game-price strong {
+            font-size: 28px;
+            color: #0f172a;
+        }
+
+        /* Game Information Section */
+        .information-section,
+        .related-section {
+            border-top: 1px solid #f1f5f9;
+            padding: 28px 0;
+        }
+
+        .information-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .information-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .information-item strong {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* Consoles and Stores */
+        .related-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .related-tag {
+            padding: 10px 18px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .store-tag {
+            padding: 10px 18px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stock-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 768px) {
+            .game-details {
+                padding: 20px;
+            }
+
+            .game-details-main {
+                grid-template-columns: 1fr;
+            }
+
+            .game-artwork {
+                max-width: 280px;
+            }
+
+            .information-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .information-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-details-header h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="back-nav">
+            <a href="{% url 'game_list' %}" class="back-link">&larr; Back to Games Catalog</a>
+        </div>
+
+        <div class="game-details">
+            <!-- Game Header -->
+            <header class="game-details-header">
+                <div>
+                    <p class="page-label">GAME INFORMATION</p>
+                    <h1>{{ game.title }}</h1>
+                    <p class="game-subtitle">
+                        {{ game.publisher|default:"Unknown Publisher" }} &bull; 
+                        {% if game.release_date %}{{ game.release_date|date:"F j, Y" }}{% else %}Release Date Unknown{% endif %}
+                    </p>
+                </div>
+            </header>
+
+            <!-- Main Game Content -->
+            <section class="game-details-main">
+                <!-- Game Artwork -->
+                <div class="game-artwork">
+                    {% if images %}
+                        <img src="{{ images.0.image_url }}" alt="{{ game.title }} cover artwork" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                        <div class="artwork-placeholder" style="display: none;">
+                            <span>GAME ARTWORK</span>
+                            <p>{{ game.title }}</p>
+                        </div>
+                    {% else %}
+                        <div class="artwork-placeholder">
+                            <span>GAME ARTWORK</span>
+                            <p>{{ game.title }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Game Description -->
+                <div class="game-description">
+                    <h2>About This Game</h2>
+                    <p>{{ game.description|default:"No description provided for this game." }}</p>
+
+                    <div class="game-price">
+                        <span>MSRP</span>
+                        <strong>{% if game.msrp %}${{ game.msrp|floatformat:2 }}{% else %}N/A{% endif %}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Game Information Grid -->
+            <section class="information-section">
+                <h2>Game Information</h2>
+
+                <div class="information-grid">
+                    <div class="information-item">
+                        <span>Game ID</span>
+                        <strong>{{ game.game_id }}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Release Date</span>
+                        <strong>{% if game.release_date %}{{ game.release_date|date:"F j, Y" }}{% else %}Unknown{% endif %}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Barcode</span>
+                        <strong>{{ game.game_id }}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Publisher</span>
+                        <strong>{{ game.publisher|default:"Unknown" }}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Developer</span>
+                        <strong>{{ game.developer|default:"Unknown" }}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Genre</span>
+                        <strong>{{ game.genre|default:"Unknown" }}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Game Length</span>
+                        <strong>{% if game.game_length %}{{ game.game_length|floatformat:0 }} hrs{% else %}Varies{% endif %}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Supported Players</span>
+                        <strong>{% if game.supported_players %}{{ game.supported_players }} Player{% if game.supported_players > 1 %}s{% endif %}{% else %}Single-player{% endif %}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Surround Sound</span>
+                        <strong>{{ game.surround_sound_format|default:"Stereo" }}</strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Variant</span>
+                        <strong>{{ game.variant|default:"Standard Edition" }}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Supported Consoles -->
+            <section class="related-section">
+                <h2>Supported Consoles</h2>
+                <div class="related-list">
+                    {% if game.console %}
+                        <span class="related-tag">{{ game.console.name }}</span>
+                    {% else %}
+                        <p style="color: #64748b;">No console information available.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Associated Stores & Stock Inventory -->
+            <section class="related-section">
+                <h2>Store Availability &amp; Stock</h2>
+                <div class="related-list">
+                    {% if stores %}
+                        {% for s in stores %}
+                            <div class="store-tag">
+                                <span>{{ s.store.location }}</span>
+                                <span class="stock-badge">{{ s.quantity }} in stock</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #64748b;">No store inventory records found for this title.</p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
 </html>
