@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Game Store</title>
+    </head>
+    <body>
+        <h1>Games</h1>
+        <ul>
+            <!-- To access the db contents, class Game in models.py accesses
+            each individual piece of information for a game,
+            then in views.py "games" we order them by title-->
+
+            <!-- This loop iterates over the games queryset and displays each
+            game's title and release year as an example-->
+            
+            <!-- If i wanted a specific game i could go to the detail page in catalog/templates -->
+            {% for game in games %}
+                <li>
+                    <a href="{% url 'game_detail' game.game_id %}">
+                        {{ game.title }} —
+                        {% if game.release_date %}
+                            {{ game.release_date|date:"Y" }}
+                        {% else %}
+                            Year unknown
+                        {% endif %}
+                    </a>
+                </li>
+            {% empty %}
+                <li>No games found.</li>
+            {% endfor %}
+        </ul>
+    </body>
+</html>
