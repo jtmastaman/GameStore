@@ -1,5 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import GameDetails from './components/GameDetails/GameDetails';
+import Admin from './components/Admin/Admin';
+
+function isAdminUrl() {
+  return new URLSearchParams(window.location.search).get('view') === 'admin';
+}
+
+function isPlainLeftClick(event) {
+  return !(
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
+}
 
 function formatPrice(price) {
   if (typeof price !== 'number') {
@@ -77,6 +93,7 @@ function App() {
   const [selectedGameId, setSelectedGameId] = useState(
     () => new URLSearchParams(window.location.search).get('game')
   );
+  const [isAdmin, setIsAdmin] = useState(isAdminUrl);
   const selectedGame = games.find((game) => game.game_id === selectedGameId);
 
   const genres = useMemo(
@@ -109,6 +126,7 @@ function App() {
   useEffect(() => {
     function handlePopState() {
       setSelectedGameId(new URLSearchParams(window.location.search).get('game'));
+      setIsAdmin(isAdminUrl());
     }
 
     window.addEventListener('popstate', handlePopState);
@@ -116,8 +134,25 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.title = selectedGame ? `${selectedGame.title} | GameStore` : 'GameStore';
-  }, [selectedGame]);
+    if (isAdmin) {
+      document.title = 'Admin | GameStore';
+    } else {
+      document.title = selectedGame ? `${selectedGame.title} | GameStore` : 'GameStore';
+    }
+  }, [selectedGame, isAdmin]);
+
+  function openAdmin(event) {
+    if (!isPlainLeftClick(event)) return;
+    event.preventDefault();
+    window.history.pushState({}, '', '?view=admin');
+    setSelectedGameId(null);
+    setIsAdmin(true);
+  }
+
+  function leaveAdmin() {
+    window.history.pushState({}, '', window.location.pathname);
+    setIsAdmin(false);
+  }
 
   function returnToCatalog() {
     if (window.history.state?.gameDetail) {
@@ -159,17 +194,11 @@ function App() {
           href="/"
           aria-label="GameStore home"
           onClick={(event) => {
-            if (selectedGame) {
-              if (
-                event.button !== 0 ||
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey
-              ) {
-                return;
-              }
-
+            if (!isPlainLeftClick(event)) return;
+            if (isAdmin) {
+              event.preventDefault();
+              leaveAdmin();
+            } else if (selectedGame) {
               event.preventDefault();
               returnToCatalog();
             }
@@ -178,10 +207,31 @@ function App() {
           <span className="brand-mark" aria-hidden="true">G</span>
           <span>GameStore</span>
         </a>
-        <span className="header-caption">GAME DATABASE</span>
+        <nav className="header-nav" aria-label="Site">
+          {isAdmin ? (
+            <a
+              className="header-link"
+              href="/"
+              onClick={(event) => {
+                if (!isPlainLeftClick(event)) return;
+                event.preventDefault();
+                leaveAdmin();
+              }}
+            >
+              Back to catalog
+            </a>
+          ) : (
+            <a className="header-link" href="?view=admin" onClick={openAdmin}>
+              Admin
+            </a>
+          )}
+          <span className="header-caption">GAME DATABASE</span>
+        </nav>
       </header>
 
-      {loadState === 'loading' ? (
+      {isAdmin ? (
+        <Admin onGamesChanged={() => setReloadKey((key) => key + 1)} />
+      ) : loadState === 'loading' ? (
         <section className="detail-not-found" aria-live="polite">
           <p>Loading games from the database...</p>
         </section>

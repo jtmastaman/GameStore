@@ -7,5 +7,8 @@ urlpatterns = [
     path("", views.game_list, name="game_list"),
     path("games/<str:game_id>/", views.game_detail, name="game_detail"),
     path("api/games/", views.api_game_list, name="api_game_list"),
+    path("api/games/create/", views.api_game_create, name="api_game_create"),
     path("api/games/<str:game_id>/", views.api_game_detail, name="api_game_detail"),
+    path("api/games/<str:game_id>/delete/", views.api_game_delete, name="api_game_delete"),
+    path("api/consoles/", views.api_console_list, name="api_console_list"),
 ]

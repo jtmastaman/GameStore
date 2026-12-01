@@ -1,8 +1,6 @@
 from django.shortcuts import get_object_or_404, render
 from django.http import JsonResponse
-from .models import Game, GameInStore, GameMasterImage
 from django.db import transaction
-from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_http_methods
 from .models import Console, Game, GameInStore, GameMasterImage, GameSupportsHardware
