@@ -5,6 +5,10 @@
 - **Node.js 20+** and npm
 - **Git**
 
+## Declarations
+
+The database was populated via the generate_database script. The tables with words for titles, names, etc. were generated via AI. The frontend UI was AI-assisted. Anything related to the database itself and database queries, such as insertions, deletions, get requests, etc were all made by hand.
+
 ## 1. Get the code
 
 ```
