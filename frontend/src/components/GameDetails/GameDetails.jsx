@@ -1,148 +1,111 @@
+import React from 'react';
 import './GameDetails.css';
 
-function GameDetails({ game }) {
-  if (!game) {
-    return <p>No game information available.</p>;
+function formatReleaseDate(releaseDate) {
+  if (!releaseDate) {
+    return 'Not listed';
   }
 
+  const date = new Date(`${releaseDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) {
+    return releaseDate;
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date);
+}
+
+function formatPrice(price) {
+  if (typeof price !== 'number') {
+    return 'Price unavailable';
+  }
+
+  return new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: 'USD',
+  }).format(price);
+}
+
+function GameDetails({ game, onBack }) {
+  const initials = game.title
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+
+  const details = [
+    ['Game ID', game.id],
+    ['Release date', formatReleaseDate(game.releaseDate)],
+    ['Genre', game.genre],
+    ['Console', game.console],
+    ['Developer', game.developer],
+    ['Publisher', game.publisher],
+    ['Game length', game.gameLength],
+    [
+      'Supported players',
+      game.supportedPlayers
+        ? `${game.supportedPlayers} ${game.supportedPlayers === 1 ? 'player' : 'players'}`
+        : null,
+    ],
+    ['Surround sound', game.surroundSoundFormat],
+    ['Edition', game.variant],
+  ];
+
   return (
-    <div className="game-details">
+    <div className="game-detail-page">
+      <button className="detail-back" type="button" onClick={onBack}>
+        Back to all games
+      </button>
 
-      {/* Game Header */}
-      <header className="game-details-header">
-        <div>
-          <p className="page-label">GAME INFORMATION</p>
-          <h1>{game.title}</h1>
-          <p className="game-subtitle">
-            {game.publisher} · {game.releaseDate}
+      <section className="detail-hero" aria-labelledby="detail-title">
+        <div className="detail-copy">
+          <p className="detail-eyebrow">{game.genre || 'Game details'}</p>
+          <h1 id="detail-title">{game.title}</h1>
+          <p className="detail-subtitle">
+            {game.console || 'Console not listed'} · {formatReleaseDate(game.releaseDate)}
           </p>
-        </div>
-      </header>
-
-      {/* Main Game Content */}
-      <section className="game-details-main">
-
-        {/* Game Artwork */}
-        <div className="game-artwork">
-          {game.images?.length > 0 ? (
-            <img
-              src={game.images[0]}
-              alt={`${game.title} cover artwork`}
-            />
-          ) : (
-            <div className="artwork-placeholder">
-              <span>GAME ARTWORK</span>
-              <p>{game.title}</p>
-            </div>
-          )}
-        </div>
-
-        {/* Game Description */}
-        <div className="game-description">
-          <h2>About This Game</h2>
-          <p>{game.description}</p>
-
-          <div className="game-price">
+          <p className="detail-description">
+            {game.description || 'No description available.'}
+          </p>
+          <div className="detail-price">
             <span>MSRP</span>
-            <strong>{game.msrp}</strong>
+            <strong>{formatPrice(game.msrp)}</strong>
           </div>
         </div>
 
-      </section>
-
-      {/* Game Information */}
-      <section className="information-section">
-        <h2>Game Information</h2>
-
-        <div className="information-grid">
-
-          <div className="information-item">
-            <span>Game ID</span>
-            <strong>{game.gameID}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Release Date</span>
-            <strong>{game.releaseDate}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Barcode</span>
-            <strong>{game.barcode}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Publisher</span>
-            <strong>{game.publisher}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Developer</span>
-            <strong>{game.developer}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Genre</span>
-            <strong>{game.genre}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Game Length</span>
-            <strong>{game.gameLength}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Supported Players</span>
-            <strong>{game.supportedPlayers}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Surround Sound</span>
-            <strong>{game.surroundSoundFormat}</strong>
-          </div>
-
-          <div className="information-item">
-            <span>Variant</span>
-            <strong>{game.variant}</strong>
-          </div>
-
+        <div className="detail-art" aria-hidden="true">
+          <span>{initials}</span>
         </div>
       </section>
 
-      {/* Supported Consoles */}
-      <section className="related-section">
-        <h2>Supported Consoles</h2>
-
-        <div className="related-list">
-          {game.consoles?.length > 0 ? (
-            game.consoles.map((consoleName, index) => (
-              <span className="related-tag" key={index}>
-                {consoleName}
-              </span>
-            ))
-          ) : (
-            <p>No console information available.</p>
-          )}
-        </div>
+      <section className="detail-information" aria-labelledby="information-title">
+        <h2 id="information-title">Game information</h2>
+        <dl className="detail-grid">
+          {details.map(([label, value]) => (
+            <div className="detail-item" key={label}>
+              <dt>{label}</dt>
+              <dd>{value || 'Not listed'}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Associated Stores */}
-      <section className="related-section">
-        <h2>Associated Stores</h2>
-
-        <div className="related-list">
-          {game.stores?.length > 0 ? (
-            game.stores.map((store, index) => (
-              <span className="related-tag" key={index}>
-                {store}
-              </span>
-            ))
-          ) : (
-            <p>No store information available.</p>
-          )}
-        </div>
+      <section className="detail-stores" aria-labelledby="stores-title">
+        <h2 id="stores-title">Associated stores</h2>
+        {game.stores?.length > 0 ? (
+          <ul className="detail-store-list">
+            {game.stores.map((store, index) => (
+              <li key={`${store}-${index}`}>{store}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>No associated stores listed.</p>
+        )}
       </section>
-
     </div>
   );
 }
