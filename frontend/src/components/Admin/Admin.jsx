@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import StockEditor from './StockEditor';
 import './Admin.css';
 
 const EMPTY_FORM = {
@@ -45,6 +46,8 @@ async function readError(res, notFoundMessage) {
 function Admin({ onGamesChanged }) {
   const [games, setGames] = useState([]);
   const [consoles, setConsoles] = useState([]);
+  const [stores, setStores] = useState([]);
+  const [stockGameId, setStockGameId] = useState(null);
   const [loadState, setLoadState] = useState('loading');
   const [reloadKey, setReloadKey] = useState(0);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -62,10 +65,11 @@ function Admin({ onGamesChanged }) {
       });
 
     setLoadState('loading');
-    Promise.all([getJson('/api/games/'), getJson('/api/consoles/')])
-      .then(([gameData, consoleData]) => {
+    Promise.all([getJson('/api/games/'), getJson('/api/consoles/'), getJson('/api/stores/')])
+      .then(([gameData, consoleData, storeData]) => {
         setGames(gameData);
         setConsoles(consoleData);
+        setStores(storeData);
         setLoadState('ready');
       })
       .catch((err) => {
@@ -152,6 +156,7 @@ function Admin({ onGamesChanged }) {
       }
 
       setGames((current) => current.filter((g) => g.game_id !== game.game_id));
+      setStockGameId((current) => (current === game.game_id ? null : current));
       setMessage({ type: 'success', text: `Deleted "${game.title}".` });
       onGamesChanged();
     } catch (err) {
@@ -184,7 +189,7 @@ function Admin({ onGamesChanged }) {
       <section className="catalog-intro">
         <p className="eyebrow">ADMIN</p>
         <h1>Manage games</h1>
-        <p className="intro-copy">Add new games to the catalog or remove existing ones.</p>
+        <p className="intro-copy">Add new games to the catalog, edit store stock, or remove existing games.</p>
       </section>
 
       {message && (
@@ -296,26 +301,53 @@ function Admin({ onGamesChanged }) {
                 </tr>
               </thead>
               <tbody>
-                {filteredGames.map((game) => (
-                  <tr key={game.game_id}>
-                    <td className="admin-table__id">{game.game_id}</td>
-                    <td>{game.title}</td>
-                    <td>{game.console || '—'}</td>
-                    <td>{game.genre || '—'}</td>
-                    <td className="admin-table__num">{formatPrice(game.msrp)}</td>
-                    <td className="admin-table__actions">
-                      <button
-                        type="button"
-                        className="admin-button admin-button--danger"
-                        onClick={() => handleDelete(game)}
-                        disabled={deletingId === game.game_id}
-                        aria-label={`Delete ${game.title}`}
-                      >
-                        {deletingId === game.game_id ? 'Deleting...' : 'Delete'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {filteredGames.map((game) => {
+                  const stockOpen = stockGameId === game.game_id;
+                  return (
+                    <Fragment key={game.game_id}>
+                      <tr className={stockOpen ? 'admin-table__row--open' : undefined}>
+                        <td className="admin-table__id">{game.game_id}</td>
+                        <td>{game.title}</td>
+                        <td>{game.console || '—'}</td>
+                        <td>{game.genre || '—'}</td>
+                        <td className="admin-table__num">{formatPrice(game.msrp)}</td>
+                        <td className="admin-table__actions">
+                          <div className="admin-table__buttons">
+                            <button
+                              type="button"
+                              className="admin-button admin-button--small"
+                              onClick={() => setStockGameId(stockOpen ? null : game.game_id)}
+                              aria-expanded={stockOpen}
+                              aria-label={`${stockOpen ? 'Hide' : 'Edit'} stock for ${game.title}`}
+                            >
+                              Stock
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-button admin-button--danger"
+                              onClick={() => handleDelete(game)}
+                              disabled={deletingId === game.game_id}
+                              aria-label={`Delete ${game.title}`}
+                            >
+                              {deletingId === game.game_id ? 'Deleting...' : 'Delete'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      {stockOpen && (
+                        <tr className="admin-table__stock-row">
+                          <td colSpan={6}>
+                            <StockEditor
+                              game={game}
+                              stores={stores}
+                              onClose={() => setStockGameId(null)}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>

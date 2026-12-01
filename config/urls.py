@@ -11,4 +11,7 @@ urlpatterns = [
     path("api/games/<str:game_id>/", views.api_game_detail, name="api_game_detail"),
     path("api/games/<str:game_id>/delete/", views.api_game_delete, name="api_game_delete"),
     path("api/consoles/", views.api_console_list, name="api_console_list"),
+    path("api/games/<str:game_id>/stock/", views.api_game_stock, name="api_game_stock"),
+    path("api/games/<str:game_id>/stock/update/", views.api_game_stock_update, name="api_game_stock_update"),
+    path("api/stores/", views.api_store_list, name="api_store_list"),
 ]

@@ -211,6 +211,134 @@
   color: #6b7788;
 }
 
+.admin-table__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-button--small {
+  padding: 5px 11px;
+  font-size: 13px;
+}
+
+.admin-button--small[aria-expanded='true'] {
+  border-color: #39475d;
+  color: #fff;
+  background: #39475d;
+}
+
+.admin-button--small[aria-expanded='true']:hover:not(:disabled) {
+  background: #2c384a;
+}
+
+.admin-table tbody tr.admin-table__row--open,
+.admin-table tbody tr.admin-table__stock-row,
+.admin-table tbody tr.admin-table__stock-row:hover {
+  background: #f4f6f9;
+}
+
+.admin-table__stock-row > td {
+  padding: 0 12px 14px;
+}
+
+.stock-editor {
+  padding: 16px;
+  border: 1px solid #dfe4ec;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.stock-editor__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stock-editor__heading h3 {
+  margin: 0;
+  color: #303b4b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stock-editor__total {
+  color: #6b7788;
+  font-weight: 400;
+}
+
+.stock-editor__close {
+  padding: 5px 11px;
+  font-size: 13px;
+}
+
+.stock-editor__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.stock-editor__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.stock-editor__field span {
+  overflow: hidden;
+  color: #59677a;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stock-editor__field input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #dfe4ec;
+  border-radius: 6px;
+  color: #303b4b;
+  background: #fff;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-editor__field input:focus {
+  outline: none;
+  border-color: #9aa8c2;
+  box-shadow: 0 0 0 2px rgba(109, 125, 156, 0.12);
+}
+
+.stock-editor__field--changed input {
+  border-color: #9aa8c2;
+  background: #f4f6fb;
+}
+
+.stock-editor__field--invalid input {
+  border-color: #d98c8c;
+  background: #fbeeee;
+}
+
+.stock-editor__field small {
+  color: #a33a3a;
+  font-size: 12px;
+}
+
+.stock-editor__message {
+  margin: 14px 0 0;
+}
+
+.stock-editor__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
 .header-nav {
   display: flex;
   align-items: center;
@@ -229,13 +357,15 @@
 }
 
 @media (max-width: 900px) {
-  .admin-form {
+  .admin-form,
+  .stock-editor__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 600px) {
-  .admin-form {
+  .admin-form,
+  .stock-editor__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

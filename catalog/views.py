@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.db import transaction
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_http_methods
-from .models import Console, Game, GameInStore, GameMasterImage, GameSupportsHardware
+from .models import Console, Game, GameInStore, GameMasterImage, GameSupportsHardware, Store
 import json
 
 def game_list(request):
@@ -141,5 +141,55 @@ def api_console_list(request):
             "name": c.name,
         }
         for c in consoles
+    ]
+    return JsonResponse(data, safe=False)
+
+def api_game_stock(request, game_id):
+    game = get_object_or_404(Game, game_id=game_id)
+    stores = GameInStore.objects.filter(game=game).select_related("store").order_by("store_id")
+    data = [
+        {
+            "store_id": s.store.store_id,
+            "location": s.store.location,
+            "quantity": s.quantity,
+        }
+        for s in stores
+    ]
+    return JsonResponse(data, safe=False)
+
+
+@csrf_exempt
+@require_POST
+def api_game_stock_update(request, game_id):
+    body = json.loads(request.body)
+    game = get_object_or_404(Game, game_id=game_id)
+    store = get_object_or_404(Store, store_id=body["store_id"])
+
+    quantity = body.get("quantity")
+    if not isinstance(quantity, int) or quantity < 0:
+        return JsonResponse({"error": "Quantity must be a whole number of 0 or more."}, status=400)
+
+    stock = GameInStore.objects.filter(game=game, store=store)
+    if stock.exists():
+        stock.update(quantity=quantity)
+    else:
+        GameInStore.objects.create(game=game, store=store, quantity=quantity)
+
+    data = {
+        "store_id": store.store_id,
+        "location": store.location,
+        "quantity": quantity,
+    }
+    return JsonResponse(data)
+
+
+def api_store_list(request):
+    stores = Store.objects.order_by("store_id")
+    data = [
+        {
+            "store_id": s.store_id,
+            "location": s.location,
+        }
+        for s in stores
     ]
     return JsonResponse(data, safe=False)
