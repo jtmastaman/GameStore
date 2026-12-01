@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import games from './data/games.json';
 import GameDetails from './components/GameDetails/GameDetails';
 
 function formatReleaseDate(releaseDate) {
@@ -92,6 +91,9 @@ function GameCard({ game, onSelect }) {
 }
 
 function App() {
+  const [games, setGames] = useState([]);
+  const [loadState, setLoadState] = useState('loading');
+  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('');
   const [selectedGameId, setSelectedGameId] = useState(
@@ -101,8 +103,30 @@ function App() {
 
   const genres = useMemo(
     () => [...new Set(games.map((game) => game.genre).filter(Boolean))].sort(),
-    []
+    [games]
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadState('loading');
+
+    fetch('/api/games/', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`API responded ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        setGames(data);
+        setLoadState('ready');
+      })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        console.error('Could not load games from the database API.', err);
+        setLoadState('error');
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
 
   useEffect(() => {
     function handlePopState() {
@@ -148,7 +172,7 @@ function App() {
 
       return matchesGenre && (!searchTerm || searchableText.includes(searchTerm));
     });
-  }, [search, selectedGenre]);
+  }, [games, search, selectedGenre]);
 
   return (
     <main className="app-shell">
@@ -180,7 +204,17 @@ function App() {
         <span className="header-caption">GAME DATABASE</span>
       </header>
 
-      {selectedGame ? (
+      {loadState === 'loading' ? (
+        <section className="detail-not-found" aria-live="polite">
+          <p>Loading games from the database...</p>
+        </section>
+      ) : loadState === 'error' ? (
+        <section className="detail-not-found" role="alert">
+          <h1>Could not load games</h1>
+          <p>The game database API is unavailable. Make sure the Django server is running.</p>
+          <button type="button" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
+        </section>
+      ) : selectedGame ? (
         <GameDetails game={selectedGame} onBack={returnToCatalog} />
       ) : selectedGameId ? (
         <section className="detail-not-found">
