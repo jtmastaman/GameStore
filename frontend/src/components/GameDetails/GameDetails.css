@@ -1,0 +1,260 @@
+.game-detail-page {
+  padding: 28px 0 42px;
+}
+
+.detail-back,
+.detail-not-found button {
+  padding: 8px 13px;
+  border: 1px solid #d5d5d5;
+  border-radius: 6px;
+  color: #202124;
+  background: #f5f5f5;
+  font-size: 13px;
+}
+
+.detail-back:hover,
+.detail-not-found button:hover {
+  background: #eaeaea;
+}
+
+.detail-hero {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  padding: 26px 0 34px;
+}
+
+.detail-copy {
+  grid-column: 2;
+  grid-row: 1;
+  padding-top: 5px;
+}
+
+.detail-eyebrow {
+  margin: 0 0 8px;
+  color: #777;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.detail-copy h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.detail-subtitle {
+  margin: 10px 0 20px;
+  color: #777;
+  font-size: 14px;
+}
+
+.detail-description {
+  max-width: 650px;
+  margin: 0;
+  color: #555;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.detail-price {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 24px;
+}
+
+.detail-price span,
+.detail-item dt {
+  color: #777;
+  font-size: 13px;
+}
+
+.detail-price strong {
+  color: #202124;
+  font-size: 23px;
+}
+
+.detail-art {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f0f0f0;
+}
+
+.detail-art span {
+  color: #777;
+  font-size: 62px;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+}
+
+.detail-information,
+.detail-stores {
+  padding: 25px 0;
+  border-top: 1px solid #e5e5e5;
+}
+
+.detail-information h2,
+.detail-stores h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 24px;
+  margin: 0;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-item dd {
+  margin: 0;
+  color: #202124;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detail-stores > p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.detail-store-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-store-list li {
+  padding: 8px 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  color: #333;
+  background: #f5f5f5;
+  font-size: 13px;
+}
+
+.detail-not-found {
+  padding: 70px 20px;
+  text-align: center;
+}
+
+.detail-not-found h1 {
+  margin: 0 0 8px;
+}
+
+.detail-not-found p {
+  margin: 0 0 18px;
+  color: #666;
+}
+
+@media (max-width: 768px) {
+  .detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .detail-copy {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .detail-art {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 280px;
+  }
+
+  .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-copy h1 {
+    font-size: 27px;
+  }
+}
+
+.detail-back,
+.detail-not-found button {
+  border-color: #d3dae6;
+  color: #39475d;
+  background: #edf0f6;
+}
+
+.detail-back:hover,
+.detail-not-found button:hover {
+  background: #e3e8f1;
+}
+
+.detail-eyebrow {
+  color: #6d7d9c;
+}
+
+.detail-subtitle,
+.detail-stores > p,
+.detail-not-found p,
+.detail-item dt {
+  color: #6b7788;
+}
+
+.detail-description {
+  color: #536174;
+}
+
+.detail-price span {
+  color: #6b7788;
+}
+
+.detail-price strong,
+.detail-item dd {
+  color: #303b4b;
+}
+
+.detail-art {
+  background: linear-gradient(145deg, #e8ecf4, #dce3ef);
+}
+
+.detail-art span {
+  color: #71809b;
+}
+
+.detail-information,
+.detail-stores {
+  border-color: #dfe4ec;
+}
+
+.detail-store-list li {
+  border-color: #dfe4ec;
+  color: #536174;
+  background: #edf0f6;
+}
