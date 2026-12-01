@@ -7,7 +7,7 @@
 
 ## Declarations
 
-The database was populated via the generate_database script, and is built on SQLite. The tables with words for titles, names, etc. were generated via AI. The frontend UI was AI-assisted. Anything related to the database itself and database queries, such as insertions, deletions, get requests, etc were all made by hand.
+The database was populated via the generate_database script, and is built on SQLite. The tables with words for titles, names, etc. that were used to populate the database (but not the commands to combine and insert them into the database) were generated via AI. The frontend UI was AI-assisted. Anything related to the database itself and database queries, such as insertions, deletions, get requests, etc. were all made by hand.
 
 ## 1. Get the code
 
